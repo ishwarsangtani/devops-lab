@@ -1,0 +1,27 @@
+# GitOps lab: Argo CD watches your GitHub repo and keeps the cluster in sync with it.
+# 1. Replace YOUR_GITHUB_USER below.
+# 2. helm uninstall demo-app -n demo     (so Argo CD takes over the app)
+# 3. kubectl --context kind-devops-lab apply -f gitops/argocd-app.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: demo-app
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/YOUR_GITHUB_USER/devops-lab.git
+    targetRevision: main
+    path: charts/demo-app
+    helm:
+      valueFiles:
+        - ../../gitops/values-kind.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: demo
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true      # undoes manual kubectl changes, try it!
+    syncOptions:
+      - CreateNamespace=true

@@ -1,0 +1,24 @@
+replicaCount: 2
+
+image:
+  repository: demo-app        # CI pushes ghcr.io/<you>/demo-app; locally `make build` loads demo-app:<tag> into kind
+  tag: dev
+  pullPolicy: IfNotPresent
+
+service:
+  type: NodePort
+  port: 8000
+  nodePort: 30080             # published on http://localhost:8000 by k8s/kind-config.yaml
+
+otel:
+  endpoint: http://otel-collector.observability.svc.cluster.local:4318
+  environment: kind
+
+monitoring:
+  dashboard: true                 # Grafana dashboard ConfigMap
+  alerts: true                    # PrometheusRule (needs kube-prometheus-stack)
+  errorRateThresholdPercent: 5
+
+resources:
+  requests: { cpu: 50m, memory: 96Mi }
+  limits:   { cpu: 500m, memory: 256Mi }

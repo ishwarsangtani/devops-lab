@@ -1,0 +1,44 @@
+{
+  "uid": "demo-app",
+  "title": "Demo App (RED metrics)",
+  "tags": ["devops-lab"],
+  "timezone": "browser",
+  "refresh": "10s",
+  "time": { "from": "now-30m", "to": "now" },
+  "schemaVersion": 39,
+  "panels": [
+    {
+      "type": "timeseries", "title": "Requests per second, by route",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "reqps" } },
+      "targets": [{ "refId": "A", "legendFormat": "{{http_target}}",
+        "expr": "sum by (http_target) (rate(http_server_duration_milliseconds_count{http_target!=\"/healthz\"}[1m]))" }]
+    },
+    {
+      "type": "timeseries", "title": "Latency p95, by route",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "ms" } },
+      "targets": [{ "refId": "A", "legendFormat": "{{http_target}}",
+        "expr": "histogram_quantile(0.95, sum by (le, http_target) (rate(http_server_duration_milliseconds_bucket{http_target!=\"/healthz\"}[5m])))" }]
+    },
+    {
+      "type": "stat", "title": "Error rate (5xx)",
+      "gridPos": { "x": 0, "y": 8, "w": 8, "h": 6 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "percent", "decimals": 1,
+        "thresholds": { "mode": "absolute", "steps": [
+          { "color": "green", "value": null }, { "color": "orange", "value": 2 }, { "color": "red", "value": 5 } ] } } },
+      "targets": [{ "refId": "A",
+        "expr": "100 * sum(rate(http_server_duration_milliseconds_count{http_status_code=~\"5..\"}[5m])) / sum(rate(http_server_duration_milliseconds_count{http_target!=\"/healthz\"}[5m]))" }]
+    },
+    {
+      "type": "timeseries", "title": "Orders per minute, by item",
+      "gridPos": { "x": 8, "y": 8, "w": 16, "h": 6 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "legendFormat": "{{item}}",
+        "expr": "60 * sum by (item) (rate(orders_created_total[5m]))" }]
+    }
+  ]
+}
