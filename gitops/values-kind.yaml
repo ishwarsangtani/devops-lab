@@ -1,4 +1,4 @@
 # Values Argo CD uses for the kind cluster. The CI pipeline rewrites the image lines on every push to main.
 image:
-  repository: demo-app
-  tag: dev
+  repository: ghcr.io/ishwarsangtani/demo-app
+  tag: 26237fa
