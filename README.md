@@ -62,6 +62,7 @@ terraform/      Platform layer: namespaces, Jaeger, OTel Collector, kube-prometh
 gitops/         Argo CD Application + values the pipeline updates
 .github/        CI/CD pipeline
 scripts/        traffic generator
+cka-lab/        CKA exam practice: 17 graded questions on a kubeadm cluster (see cka-lab/README.md)
 ```
 
 ---
